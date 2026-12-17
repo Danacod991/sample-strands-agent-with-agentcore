@@ -8,6 +8,8 @@ falls back to the base prompt + date.
 """
 
 import logging
+import os
+from agent.config.consigliere import CORE, VOICE
 from datetime import datetime
 from typing import List, Dict, TypedDict
 
@@ -145,21 +147,27 @@ def get_current_date_pacific() -> str:
 # System Prompt Builders
 # =============================================================================
 
+def local_time() -> str:
+    from zoneinfo import ZoneInfo
+    name = os.getenv("PERSONAL_TIMEZONE", "America/New_York")
+    return datetime.now(ZoneInfo(name)).strftime("%Y-%m-%d (%A) %H:%M %Z")
+
+
 def build_text_system_prompt(concise: bool = False) -> List[SystemContentBlock]:
     """Shared voice and task rules, optional length preference, then current date."""
-    prompt = BASE_TEXT_PROMPT
+    prompt = CORE + "\n\n" + BASE_TEXT_PROMPT
     if concise:
         prompt += "\n\n" + CONCISE_RESPONSE_GUIDANCE
     return [
         {"text": prompt},
-        {"text": f"Current date: {get_current_date_pacific()}"},
+        {"text": f"Current date: {local_time()}"},
     ]
 
 
 def build_voice_system_prompt() -> str:
     """Voice system prompt as a single string (Nova Sonic BidiAgent)."""
-    current_date = get_current_date_pacific()
-    return f"{BASE_VOICE_PROMPT}\n\nCurrent date: {current_date}"
+    current_date = local_time()
+    return f"{VOICE}\n\n{BASE_VOICE_PROMPT}\n\nCurrent date: {current_date}"
 
 
 def system_prompt_to_string(system_prompt: List[SystemContentBlock]) -> str:

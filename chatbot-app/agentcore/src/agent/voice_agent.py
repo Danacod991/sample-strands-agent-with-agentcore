@@ -81,6 +81,8 @@ class VoiceAgent(BaseAgent):
             auth_token=auth_token,  # For MCP Runtime 3LO tools (Gmail, etc.)
         )
 
+        from agent.personal import personal_tools
+        self.tools.extend(personal_tools())
         logger.info(f"[VoiceAgent] Initialized with enabled_tools: {self.enabled_tools}")
         logger.info(f"[VoiceAgent] Filtered tools count: {len(self.tools)}")
 

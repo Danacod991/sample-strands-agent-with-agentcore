@@ -1,0 +1,11 @@
+# Personal starter. Keep secrets out of source control.
+enable_tavily         = false
+enable_google_search  = false
+enable_google_maps    = false
+enable_keenable       = false
+enable_mantle_models  = false
+enable_telegram       = false
+personal_timezone     = "America/New_York"
+personal_owner_sub    = ""
+personal_kb_id        = ""
+personal_brief_secret_arn = ""

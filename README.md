@@ -1,3 +1,7 @@
+# Consigliere | Personal assistant on Amazon Bedrock AgentCore
+
+Start with the [personal deployment and validation guide](docs/consigliere.md). This branch adds Consigliere 4.4.1 specialist skills, read-only personal connectors, optional private retrieval and scheduled briefings. The original sample documentation below describes upstream capabilities, including writes disabled here.
+
 # Strands Agent Chatbot with Amazon Bedrock AgentCore
 
 An end-to-end reference architecture for building **agentic workflows** using  

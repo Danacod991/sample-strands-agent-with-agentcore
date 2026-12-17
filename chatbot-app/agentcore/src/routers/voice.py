@@ -91,6 +91,27 @@ async def voice_stream(
     except Exception as e:
         logger.warning(f"[Voice] Config message error: {e}")
 
+    from agent.personal import owner_context
+    from routers.chat import _decode_runtime_jwt_claims
+    import os
+
+    claims = None
+    if os.getenv("PERSONAL_RUNTIME") == "1":
+        # Only the runtime-authorized handshake can identify a user.
+        try:
+            claims = _decode_runtime_jwt_claims(websocket)
+        except Exception:
+            await websocket.close(code=1008)
+            return
+        if (not claims or not claims.get("sub")
+                or claims.get("client_id") == os.getenv("M2M_CLIENT_ID")
+                or (user_id and user_id != claims["sub"])):
+            await websocket.close(code=1008)
+            return
+        user_id = claims["sub"]
+        auth_token = _get_bearer_token(websocket)
+        session_id = websocket.headers.get("x-amzn-bedrock-agentcore-runtime-session-id") or session_id
+
     if not session_id:
         session_id = str(uuid.uuid4())
         logger.info(f"[Voice] Generated new session ID: {session_id}")
@@ -104,15 +125,16 @@ async def voice_stream(
 
     try:
         VoiceAgentClass = _get_voice_agent_class()
-        voice_agent = VoiceAgentClass(
-            session_id=session_id,
-            user_id=user_id,
-            enabled_tools=[
-                "gateway_ddg_web_search",
-                "gateway_fetch_url_content",
-            ],
-            auth_token=auth_token,
-        )
+        with owner_context(claims, user_id):
+            voice_agent = VoiceAgentClass(
+                session_id=session_id,
+                user_id=user_id,
+                enabled_tools=[
+                    "gateway_ddg_web_search",
+                    "gateway_fetch_url_content",
+                ],
+                auth_token=auth_token,
+            )
 
         # Store in active sessions
         _active_sessions[session_id] = voice_agent

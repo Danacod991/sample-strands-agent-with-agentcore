@@ -452,6 +452,11 @@ module "runtime_orchestrator" {
   extra_env_vars = merge(
     {
       DYNAMODB_USERS_TABLE                  = module.data.users_table_name
+      PERSONAL_OWNER_SUB                    = var.personal_owner_sub
+      PERSONAL_RUNTIME                      = "1"
+      PERSONAL_TIMEZONE                     = var.personal_timezone
+      PERSONAL_KB_ID                        = var.personal_kb_id
+      PERSONAL_BRIEF_PARAMETER              = local.brief_enabled ? local.brief_parameter : ""
       DYNAMODB_SESSIONS_TABLE               = module.data.sessions_table_name
       M2M_CLIENT_ID                         = module.auth.m2m_client_id
       SESSION_MAILBOX_DELIVERY_ENABLED      = "true"

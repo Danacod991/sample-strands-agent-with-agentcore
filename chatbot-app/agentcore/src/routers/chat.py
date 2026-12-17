@@ -907,20 +907,22 @@ async def _handle_agui_invocation(body: dict, http_request: Request) -> Streamin
         )
 
     try:
-        agent = create_agent(
-            request_type=request_type,
-            session_id=session_id,
-            user_id=user_id,
-            disabled_skills=disabled_skills,
-            model_id=model_id,
-            temperature=temperature,
-            system_prompt=system_prompt,
-            caching_enabled=caching_enabled,
-            compaction_enabled=compaction_enabled,
-            auth_token=auth_token,
-            allow_user_federation=allow_user_federation,
-            concise_mode=concise_mode,
-        )
+        from agent.personal import owner_context
+        with owner_context(_decode_runtime_jwt_claims(http_request), user_id):
+            agent = create_agent(
+                request_type=request_type,
+                session_id=session_id,
+                user_id=user_id,
+                disabled_skills=disabled_skills,
+                model_id=model_id,
+                temperature=temperature,
+                system_prompt=system_prompt,
+                caching_enabled=caching_enabled,
+                compaction_enabled=compaction_enabled,
+                auth_token=auth_token,
+                allow_user_federation=allow_user_federation,
+                concise_mode=concise_mode,
+            )
 
         if pending_research:
             recovered_artifacts = dict(agent.agent.state.get("artifacts") or {})

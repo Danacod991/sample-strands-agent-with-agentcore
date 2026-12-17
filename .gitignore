@@ -188,3 +188,9 @@ browser-use
 **/pytest_cache/
 
 results
+
+# Private Terraform values and state
+*.tfvars
+*.tfvars.json
+*.tfstate*
+.terraform/

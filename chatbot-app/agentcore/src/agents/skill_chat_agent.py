@@ -127,6 +127,9 @@ class SkillChatAgent(ChatAgent):
             else:
                 final_tools.append(t)
 
+        if allow_user_federation and has_auth and _skill_allowed("personal-assistant"):
+            from agent.personal import personal_tools
+            final_tools.extend(personal_tools())
         return final_tools
 
     @staticmethod
